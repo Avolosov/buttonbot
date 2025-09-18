@@ -1,0 +1,52 @@
+{
+    "main_menu": {
+        "name": "Главное меню",
+        "type": "text",
+        "text": "🖖 <b>Добро пожаловать в наше турагентство!<\/b>\n\nВыберите интересующий вас вариант:",
+        "media_url": "",
+        "buttons": [
+            [
+                {
+                    "text": "📱 СВЯЗАТЬСЯ С МЕНЕДЖЕРОМ",
+                    "url": "https:\/\/t.me\/VipTravelAgent_bot"
+                }
+            ],
+            [
+                {
+                    "text": "👑 ПОДОБРАТЬ ТУР",
+                    "callback_data": "select_tour"
+                }
+            ],
+            [
+                {
+                    "text": "✨ БОЛЬШЕ ТУРОВ НА САЙТЕ",
+                    "url": "https:\/\/fta.travel"
+                }
+            ]
+        ]
+    },
+    "hot_offers": {
+        "name": "Горящие предложения",
+        "type": "photo",
+        "text": "🔥 <b>ГОРЯЩИЕ ТУРЫ!<\/b>\n\n🇹🇷 Турция от 35,000₽\n🇪🇬 Египет от 28,000₽\n🇬🇷 Греция от 42,000₽\n\n⚡ Количество мест ограничено!",
+        "media_url": "https:\/\/images.unsplash.com\/photo-1488646953014-85cb44e25828?w=800&q=80",
+        "buttons": [
+            [
+                {
+                    "text": "🇹🇷 ТУРЦИЯ",
+                    "callback_data": "turkey"
+                },
+                {
+                    "text": "🇪🇬 ЕГИПЕТ",
+                    "callback_data": "egypt"
+                }
+            ],
+            [
+                {
+                    "text": "📞 ЗАБРОНИРОВАТЬ",
+                    "url": "https:\/\/t.me\/VipTravelAgent_bot"
+                }
+            ]
+        ]
+    }
+}
