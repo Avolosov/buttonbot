@@ -26,105 +26,7 @@ if (!isset($_SESSION['admin']) || !$_SESSION['admin']) {
         if (hash_equals(ADMIN_PASSWORD, $_POST['password'] ?? '')) {
             $_SESSION['admin'] = true;
             $_SESSION['admin_time'] = time();
-        }
-        
-        // Автосохранение
-        let autoSaveTimeout;
-        function autoSave() {
-            clearTimeout(autoSaveTimeout);
-            autoSaveTimeout = setTimeout(async () => {
-                try {
-                    let editorData;
-                    const fallbackEditor = document.getElementById('fallback-editor');
-                    
-                    if (fallbackEditor) {
-                        editorData = {
-                            blocks: [{
-                                type: 'paragraph',
-                                data: { text: fallbackEditor.value }
-                            }]
-                        };
-                    } else {
-                        if (!editor || !editorReady) return;
-                        editorData = await editor.save();
-                    }
-                    
-                    const buttonsData = getButtonsData();
-                    
-                    const autosaveData = {
-                        templateName: document.getElementById('templateName').value,
-                        postType: document.getElementById('postType').value,
-                        mediaUrl: document.getElementById('mediaUrl').value,
-                        editorData: editorData,
-                        buttonsData: buttonsData,
-                        timestamp: new Date().toISOString()
-                    };
-                    
-                    localStorage.setItem('telegram_editor_autosave', JSON.stringify(autosaveData));
-                } catch (error) {
-                    console.error('Autosave error:', error);
-                }
-            }, 30000); // Автосохранение каждые 30 секунд
-        }
-        
-        // Восстановление из автосохранения
-        function restoreFromAutosave() {
-            const autosaved = localStorage.getItem('telegram_editor_autosave');
-            if (autosaved && confirm('Найдено автосохранение. Восстановить?')) {
-                try {
-                    const data = JSON.parse(autosaved);
-                    
-                    document.getElementById('templateName').value = data.templateName || 'Восстановленный пост';
-                    document.getElementById('postType').value = data.postType || 'text';
-                    document.getElementById('mediaUrl').value = data.mediaUrl || '';
-                    
-                    // Восстановление в редактор
-                    const fallbackEditor = document.getElementById('fallback-editor');
-                    
-                    if (fallbackEditor && data.editorData && data.editorData.blocks && data.editorData.blocks[0]) {
-                        fallbackEditor.value = data.editorData.blocks[0].data.text || '';
-                    } else if (editor && data.editorData) {
-                        editor.render(data.editorData);
-                    }
-                    
-                    if (data.buttonsData) {
-                        loadButtons(data.buttonsData);
-                    }
-                    
-                    updatePostType();
-                    updateMediaPreview();
-                    
-                    localStorage.removeItem('telegram_editor_autosave');
-                    showNotification('Данные восстановлены из автосохранения', 'success');
-                } catch (error) {
-                    console.error('Restore error:', error);
-                    showNotification('Ошибка восстановления данных', 'error');
-                }
-            }
-        }
-        
-        // Запуск автосохранения и восстановления
-        setTimeout(() => {
-            restoreFromAutosave();
-            setInterval(autoSave, 30000);
-        }, 2000);
-        
-        // Обработчики для автосохранения при изменениях
-        document.addEventListener('input', function(e) {
-            if (e.target.matches('#templateName, #mediaUrl, #postType') || 
-                e.target.closest('.button-item') || 
-                e.target.id === 'fallback-editor') {
-                autoSave();
-            }
-        });
-        
-        // Предотвращение потери данных при закрытии страницы
-        window.addEventListener('beforeunload', function(e) {
-            autoSave();
-        });
-    </script>
-</body>
-</html> else {
+        } else {
             $error = "Неверный пароль!";
         }
     }
@@ -1079,6 +981,107 @@ function convertEditorJSToText($editorData) {
                 await editor.isReady;
                 
             } catch (error) {
+                console.error('Error filling form data:', error);
+            }
+        }
+        
+        // Автосохранение
+        let autoSaveTimeout;
+        function autoSave() {
+            clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(async () => {
+                try {
+                    let editorData;
+                    const fallbackEditor = document.getElementById('fallback-editor');
+                    
+                    if (fallbackEditor) {
+                        editorData = {
+                            blocks: [{
+                                type: 'paragraph',
+                                data: { text: fallbackEditor.value }
+                            }]
+                        };
+                    } else {
+                        if (!editor || !editorReady) return;
+                        editorData = await editor.save();
+                    }
+                    
+                    const buttonsData = getButtonsData();
+                    
+                    const autosaveData = {
+                        templateName: document.getElementById('templateName').value,
+                        postType: document.getElementById('postType').value,
+                        mediaUrl: document.getElementById('mediaUrl').value,
+                        editorData: editorData,
+                        buttonsData: buttonsData,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('telegram_editor_autosave', JSON.stringify(autosaveData));
+                } catch (error) {
+                    console.error('Autosave error:', error);
+                }
+            }, 30000); // Автосохранение каждые 30 секунд
+        }
+        
+        // Восстановление из автосохранения
+        function restoreFromAutosave() {
+            const autosaved = localStorage.getItem('telegram_editor_autosave');
+            if (autosaved && confirm('Найдено автосохранение. Восстановить?')) {
+                try {
+                    const data = JSON.parse(autosaved);
+                    
+                    document.getElementById('templateName').value = data.templateName || 'Восстановленный пост';
+                    document.getElementById('postType').value = data.postType || 'text';
+                    document.getElementById('mediaUrl').value = data.mediaUrl || '';
+                    
+                    // Восстановление в редактор
+                    const fallbackEditor = document.getElementById('fallback-editor');
+                    
+                    if (fallbackEditor && data.editorData && data.editorData.blocks && data.editorData.blocks[0]) {
+                        fallbackEditor.value = data.editorData.blocks[0].data.text || '';
+                    } else if (editor && data.editorData) {
+                        editor.render(data.editorData);
+                    }
+                    
+                    if (data.buttonsData) {
+                        loadButtons(data.buttonsData);
+                    }
+                    
+                    updatePostType();
+                    updateMediaPreview();
+                    
+                    localStorage.removeItem('telegram_editor_autosave');
+                    showNotification('Данные восстановлены из автосохранения', 'success');
+                } catch (error) {
+                    console.error('Restore error:', error);
+                    showNotification('Ошибка восстановления данных', 'error');
+                }
+            }
+        }
+        
+        // Запуск автосохранения и восстановления
+        setTimeout(() => {
+            restoreFromAutosave();
+            setInterval(autoSave, 30000);
+        }, 2000);
+        
+        // Обработчики для автосохранения при изменениях
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('#templateName, #mediaUrl, #postType') || 
+                e.target.closest('.button-item') || 
+                e.target.id === 'fallback-editor') {
+                autoSave();
+            }
+        });
+        
+        // Предотвращение потери данных при закрытии страницы
+        window.addEventListener('beforeunload', function(e) {
+            autoSave();
+        });
+    </script>
+</body>
+</html> {
                 console.error('Ошибка инициализации EditorJS:', error);
                 showNotification('Не удалось загрузить блочный редактор. Используется упрощенный режим.', 'warning');
                 showFallbackEditor();
@@ -1653,7 +1656,4 @@ function convertEditorJSToText($editorData) {
                 form.querySelector('.form-media-url').value = document.getElementById('mediaUrl').value;
                 form.querySelector('.form-post-type').value = document.getElementById('postType').value;
                 
-            } catch (error) {
-                console.error('Error filling form data:', error);
-            }
-        }
+            } catch (error)
